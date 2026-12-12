@@ -2,32 +2,71 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { items } from '../ticketsStore'
+import { addItem } from '../ticketsStore'
 
 const router = useRouter()
 
-const title = ref('')
-const roomId = ref(1)
-const date = ref('')
-const time = ref('')
-const description = ref('')
+const form = ref({
+  title: '',
+  siteId: 1,
+  description: ''
+})
 
-function createBooking() {
-  const newBooking = {
-    id: Date.now(),
-    number: 'Б-' + (items.value.length + 101),
-    title: title.value,
-    roomId: roomId.value,
-    date: date.value,
-    time: time.value,
-    description: description.value,
-    status: 'New'
+const errors = ref({
+  title: '',
+  siteId: '',
+  description: ''
+})
+
+function onCreate() {
+  // Сбрасываем старые ошибки
+  errors.value = {
+    title: '',
+    siteId: '',
+    description: ''
   }
 
-  items.value.push(newBooking)
+  // Проверка названия
+  const title = form.value.title.trim()
 
-  alert('Бронирование успешно добавлено!')
+  if (title.length < 5 || title.length > 80) {
+    errors.value.title = 'Тема должна содержать от 5 до 80 символов'
+  }
 
+  // Проверка номера зала
+  const siteId = form.value.siteId
+
+  if (!Number.isInteger(siteId) || siteId <= 0) {
+    errors.value.siteId = 'ID зала должен быть целым числом больше нуля'
+  }
+
+  // Проверка описания
+  const description = form.value.description.trim()
+
+  if (description.length < 10 || description.length > 500) {
+    errors.value.description = 'Описание должно содержать от 10 до 500 символов'
+  }
+
+  // Если есть ошибки, прекращаем создание
+  if (
+    errors.value.title ||
+    errors.value.siteId ||
+    errors.value.description
+  ) {
+    return
+  }
+
+  // Добавляем запись в общий массив
+  addItem(title, siteId, description)
+
+  // Очищаем форму
+  form.value = {
+    title: '',
+    siteId: 1,
+    description: ''
+  }
+
+  // Переходим к списку
   router.push('/')
 }
 </script>
@@ -36,23 +75,48 @@ function createBooking() {
   <main>
     <h1>Создание бронирования</h1>
 
-    <form @submit.prevent="createBooking">
-      <label>Название бронирования</label>
-      <input v-model="title" required autofocus>
+    <form @submit.prevent="onCreate">
+      <label for="title">Название бронирования</label>
 
-      <label>Номер зала</label>
-      <input v-model.number="roomId" type="number" min="1" required>
+      <input
+        id="title"
+        v-model="form.title"
+        type="text"
+        autofocus
+      >
 
-      <label>Дата</label>
-      <input v-model="date" type="date" required>
+      <p v-if="errors.title" class="error">
+        {{ errors.title }}
+      </p>
 
-      <label>Время</label>
-      <input v-model="time" type="time" required>
+      <label for="siteId">ID спортивного зала</label>
 
-      <label>Описание</label>
-      <textarea v-model="description"></textarea>
+      <input
+        id="siteId"
+        v-model.number="form.siteId"
+        type="number"
+        min="1"
+      >
 
-      <button type="submit">Создать бронирование</button>
+      <p v-if="errors.siteId" class="error">
+        {{ errors.siteId }}
+      </p>
+
+      <label for="description">Описание</label>
+
+      <textarea
+        id="description"
+        v-model="form.description"
+        rows="4"
+      ></textarea>
+
+      <p v-if="errors.description" class="error">
+        {{ errors.description }}
+      </p>
+
+      <button type="submit">
+        Создать бронирование
+      </button>
     </form>
   </main>
 </template>
@@ -65,10 +129,12 @@ form {
   max-width: 450px;
 }
 
-input, textarea {
+input,
+textarea {
   padding: 10px;
   border: 1px solid #aaa;
   border-radius: 5px;
+  font-size: 15px;
 }
 
 button {
@@ -78,5 +144,15 @@ button {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+}
+
+button:hover {
+  background: #0d47a1;
+}
+
+.error {
+  color: red;
+  margin: 0 0 10px;
+  font-size: 14px;
 }
 </style>

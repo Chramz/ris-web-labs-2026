@@ -14,9 +14,8 @@ defineProps({
       <tr>
         <th>Номер</th>
         <th>Название</th>
-        <th>Зал</th>
-        <th>Дата</th>
-        <th>Время</th>
+        <th>ID зала</th>
+        <th>Описание</th>
         <th>Статус</th>
       </tr>
     </thead>
@@ -25,9 +24,8 @@ defineProps({
       <tr v-for="item in items" :key="item.id">
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
-        <td>{{ item.roomId }}</td>
-        <td>{{ item.date }}</td>
-        <td>{{ item.time }}</td>
+        <td>{{ item.siteId }}</td>
+        <td>{{ item.description }}</td>
         <td>{{ item.status }}</td>
       </tr>
     </tbody>
@@ -41,7 +39,8 @@ table {
   background: white;
 }
 
-th, td {
+th,
+td {
   border: 1px solid #ccc;
   padding: 12px;
   text-align: left;

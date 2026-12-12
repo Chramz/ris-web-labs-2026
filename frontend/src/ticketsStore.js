@@ -6,9 +6,7 @@ export const items = ref([
     id: 1,
     number: 'Б-101',
     title: 'Волейбол, группа ТРИС-2-23',
-    roomId: 1,
-    date: '2026-12-15',
-    time: '14:00',
+    siteId: 1,
     description: 'Тренировка по волейболу',
     status: 'New'
   },
@@ -16,10 +14,27 @@ export const items = ref([
     id: 2,
     number: 'Б-102',
     title: 'Тренировка по баскетболу',
-    roomId: 2,
-    date: '2026-12-16',
-    time: '16:00',
+    siteId: 2,
     description: 'Занятие по баскетболу',
     status: 'InProgress'
   }
 ])
+
+export let nextId = 3
+
+export function addItem(title, siteId, description) {
+  const newItem = {
+    id: nextId,
+    number: `TMP-${nextId}`,
+    title,
+    siteId,
+    description,
+    status: 'New'
+  }
+
+  items.value.push(newItem)
+
+  nextId++
+
+  return newItem
+}
