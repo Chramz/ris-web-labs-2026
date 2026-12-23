@@ -1,12 +1,32 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '../services/auth'
 
-const login = ref('')
+const router = useRouter()
+
+const loginName = ref('')
 const password = ref('')
+const errorMessage = ref('')
+const isLoading = ref(false)
 
-function signIn() {
-  alert('Демонстрационный вход выполнен!')
+async function signIn() {
+  errorMessage.value = ''
+  isLoading.value = true
+
+  try {
+    await login(loginName.value, password.value)
+    router.push('/')
+  } catch (error) {
+    if (error.status === 401) {
+      errorMessage.value = 'Неверный логин или пароль.'
+    } else {
+      errorMessage.value = 'Не удалось подключиться к серверу.'
+    }
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
 
@@ -15,13 +35,29 @@ function signIn() {
     <h1>Вход в систему</h1>
 
     <form @submit.prevent="signIn">
-      <label>Логин</label>
-      <input v-model="login" required autofocus>
+      <label for="login">Логин</label>
+      <input
+        id="login"
+        v-model="loginName"
+        required
+        autofocus
+      >
 
-      <label>Пароль</label>
-      <input v-model="password" type="password" required>
+      <label for="password">Пароль</label>
+      <input
+        id="password"
+        v-model="password"
+        type="password"
+        required
+      >
 
-      <button type="submit">Войти</button>
+      <p v-if="errorMessage" class="error">
+        {{ errorMessage }}
+      </p>
+
+      <button type="submit" :disabled="isLoading">
+        {{ isLoading ? 'Вход...' : 'Войти' }}
+      </button>
     </form>
   </main>
 </template>
@@ -47,5 +83,9 @@ button {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+}
+
+.error {
+  color: red;
 }
 </style>

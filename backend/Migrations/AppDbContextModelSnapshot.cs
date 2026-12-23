@@ -154,6 +154,10 @@ namespace backend.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -172,12 +176,14 @@ namespace backend.Migrations
                         {
                             Id = 1,
                             Name = "Иванов Иван",
+                            PasswordHash = "",
                             Role = "Teacher"
                         },
                         new
                         {
                             Id = 2,
                             Name = "Петров Пётр",
+                            PasswordHash = "",
                             Role = "RoomAdmin"
                         });
                 });

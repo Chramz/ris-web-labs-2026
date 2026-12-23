@@ -1,71 +1,68 @@
 
-import {
-  mockGetTickets,
-  mockCreateTicket
-} from './mockTickets'
+import { getToken, logout } from '../services/auth'
 
-// true — используем mock
-// false — используем настоящий fetch
-const USE_MOCK = true
+const baseUrl = 'http://127.0.0.1:5025'
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL
+async function request(path, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
 
-function createError(result) {
-  const error = new Error(
-    result.data?.message || 'Ошибка запроса'
-  )
+  const token = getToken()
 
-  error.status = result.status
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
 
-  return error
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...options,
+    headers
+  })
+
+  if (response.status === 401) {
+    logout()
+    window.location.href = '/login'
+    throw Object.assign(new Error('Требуется авторизация'), {
+      status: 401
+    })
+  }
+
+  const data = response.status === 204
+    ? null
+    : await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw Object.assign(
+      new Error(data?.message || 'Ошибка запроса'),
+      { status: response.status }
+    )
+  }
+
+  return data
 }
 
 export async function getTickets() {
-  if (USE_MOCK) {
-    const result = await mockGetTickets()
+  const data = await request('/api/bookings')
 
-    if (!result.ok) {
-      throw createError(result)
-    }
-
-    return result.data
-  }
-
-  const response = await fetch(`${baseUrl}/api/tickets`)
-
-  if (!response.ok) {
-    const error = new Error('Ошибка загрузки списка')
-    error.status = response.status
-    throw error
-  }
-
-  return await response.json()
+  return data.map(item => ({
+    ...item,
+    siteId: item.hallId
+  }))
 }
 
 export async function createTicket(body) {
-  if (USE_MOCK) {
-    const result = await mockCreateTicket(body)
-
-    if (!result.ok) {
-      throw createError(result)
-    }
-
-    return result.data
-  }
-
-  const response = await fetch(`${baseUrl}/api/tickets`, {
+  const data = await request('/api/bookings', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
+    body: JSON.stringify({
+      title: body.title,
+      hallId: body.siteId,
+      description: body.description
+    })
   })
 
-  if (!response.ok) {
-    const error = new Error('Ошибка создания записи')
-    error.status = response.status
-    throw error
+  return {
+    ...data,
+    siteId: data.hallId
   }
-
-  return await response.json()
 }

@@ -14,12 +14,8 @@ public class BookingService
         _context = context;
     }
 
-    public List<BookingResponse> GetAll()
-    {
-        return _context.Bookings
-            .Select(ToResponse)
-            .ToList();
-    }
+    public List<BookingResponse> GetAll() =>
+        _context.Bookings.Select(ToResponse).ToList();
 
     public BookingResponse? GetById(int id)
     {
@@ -27,12 +23,12 @@ public class BookingService
         return booking == null ? null : ToResponse(booking);
     }
 
-    public BookingResponse Create(CreateBookingRequest request)
+    public BookingResponse Create(CreateBookingRequest request, int currentUserId)
     {
         if (!_context.Rooms.Any(x => x.Id == request.HallId))
             throw new Exception("Зал не найден.");
 
-        if (!_context.Users.Any(x => x.Id == 1))
+        if (!_context.Users.Any(x => x.Id == currentUserId && x.Role == "Teacher"))
             throw new Exception("Пользователь не найден.");
 
         var nextId = _context.Bookings
@@ -49,7 +45,7 @@ public class BookingService
             BookingTime = TimeOnly.MinValue,
             Status = "New",
             RoomId = request.HallId,
-            CreatedByUserId = 1,
+            CreatedByUserId = currentUserId,
             AssigneeUserId = null
         };
 
@@ -62,9 +58,13 @@ public class BookingService
     public BookingResponse? Assign(int id, int assigneeUserId)
     {
         var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
-        if (booking == null) return null;
+        if (booking == null)
+            return null;
 
-        if (!_context.Users.Any(x => x.Id == assigneeUserId))
+        var assignee = _context.Users.FirstOrDefault(
+            x => x.Id == assigneeUserId && x.Role == "RoomAdmin");
+
+        if (assignee == null)
             return null;
 
         booking.AssigneeUserId = assigneeUserId;
@@ -73,12 +73,22 @@ public class BookingService
         return ToResponse(booking);
     }
 
-    public (BookingResponse? Booking, string? Error) ChangeStatus(int id, string status)
+    public (BookingResponse? Booking, string? Error) ChangeStatus(
+        int id,
+        string status)
     {
         var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
-        if (booking == null) return (null, null);
 
-        var allowedStatuses = new[] { "New", "InProgress", "Closed", "Cancelled" };
+        if (booking == null)
+            return (null, null);
+
+        var allowedStatuses = new[]
+        {
+            "New",
+            "InProgress",
+            "Closed",
+            "Cancelled"
+        };
 
         if (!allowedStatuses.Contains(status))
             return (null, "Недопустимый статус.");
@@ -92,17 +102,14 @@ public class BookingService
         return (ToResponse(booking), null);
     }
 
-    private static BookingResponse ToResponse(Booking booking)
+    private static BookingResponse ToResponse(Booking booking) => new()
     {
-        return new BookingResponse
-        {
-            Id = booking.Id,
-            Number = booking.Number,
-            Title = booking.Title,
-            HallId = booking.RoomId,
-            Description = booking.Description,
-            Status = booking.Status,
-            AssigneeUserId = booking.AssigneeUserId
-        };
-    }
+        Id = booking.Id,
+        Number = booking.Number,
+        Title = booking.Title,
+        HallId = booking.RoomId,
+        Description = booking.Description,
+        Status = booking.Status,
+        AssigneeUserId = booking.AssigneeUserId
+    };
 }

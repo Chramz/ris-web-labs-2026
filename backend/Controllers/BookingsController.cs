@@ -1,11 +1,15 @@
+
 using backend.Dtos;
 using backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace backend.Controllers;
 
 [ApiController]
 [Route("api/bookings")]
+[Authorize]
 public class BookingsController : ControllerBase
 {
     private readonly BookingService _bookingService;
@@ -18,6 +22,9 @@ public class BookingsController : ControllerBase
         _bookingService = bookingService;
         _logger = logger;
     }
+
+    private int CurrentUserId =>
+        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
     public IActionResult GetAll()
@@ -37,11 +44,12 @@ public class BookingsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Teacher")]
     public IActionResult Create(CreateBookingRequest request)
     {
         try
         {
-            var booking = _bookingService.Create(request);
+            var booking = _bookingService.Create(request, CurrentUserId);
 
             return CreatedAtAction(
                 nameof(GetById),
@@ -63,34 +71,45 @@ public class BookingsController : ControllerBase
     }
 
     [HttpPatch("{id}/assignee")]
-    public IActionResult Assign(
-        int id,
-        AssignBookingRequest request)
+    [Authorize(Roles = "Teacher")]
+    public IActionResult Assign(int id, AssignBookingRequest request)
     {
+        var existingBooking = _bookingService.GetById(id);
+
+        if (existingBooking == null)
+            return NotFound();
+
         var booking = _bookingService.Assign(
             id,
             request.AssigneeUserId);
 
         if (booking == null)
-            return NotFound();
+            return BadRequest(new
+            {
+                message = "Исполнитель не найден или не является администратором зала."
+            });
 
         return Ok(booking);
     }
 
     [HttpPatch("{id}/status")]
+    [Authorize(Roles = "RoomAdmin")]
     public IActionResult ChangeStatus(
         int id,
         ChangeBookingStatusRequest request)
     {
-        var result = _bookingService.ChangeStatus(
-            id,
-            request.Status);
+        var booking = _bookingService.GetById(id);
 
-        if (result.Booking == null && result.Error == null)
+        if (booking == null)
             return NotFound();
 
+        if (booking.AssigneeUserId != CurrentUserId)
+            return Forbid();
+
+        var result = _bookingService.ChangeStatus(id, request.Status);
+
         if (result.Error != null)
-            return Conflict(new { message = result.Error });
+            return BadRequest(new { message = result.Error });
 
         return Ok(result.Booking);
     }

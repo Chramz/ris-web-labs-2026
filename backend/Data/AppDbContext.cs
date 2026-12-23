@@ -64,8 +64,8 @@ public class AppDbContext : DbContext
                 .IsRequired();
 
             entity.HasData(
-                new User { Id = 1, Name = "Иванов Иван", Role = "Teacher" },
-                new User { Id = 2, Name = "Петров Пётр", Role = "RoomAdmin" }
+                new User { Id = 1, Name = "Иванов Иван", Role = "Teacher", PasswordHash = string.Empty },
+                new User { Id = 2, Name = "Петров Пётр", Role = "RoomAdmin", PasswordHash = string.Empty }
             );
         });
 
