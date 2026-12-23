@@ -1,3 +1,5 @@
+
+using backend.Data;
 using backend.Dtos;
 using backend.Models;
 
@@ -5,68 +7,78 @@ namespace backend.Services;
 
 public class BookingService
 {
-    private readonly List<Booking> _bookings = new();
-    private int _nextId = 1;
+    private readonly AppDbContext _context;
+
+    public BookingService(AppDbContext context)
+    {
+        _context = context;
+    }
 
     public List<BookingResponse> GetAll()
     {
-        return _bookings.Select(ToResponse).ToList();
+        return _context.Bookings
+            .Select(ToResponse)
+            .ToList();
     }
 
     public BookingResponse? GetById(int id)
     {
-        var booking = _bookings.FirstOrDefault(x => x.Id == id);
-
+        var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
         return booking == null ? null : ToResponse(booking);
     }
 
     public BookingResponse Create(CreateBookingRequest request)
     {
+        if (!_context.Rooms.Any(x => x.Id == request.HallId))
+            throw new Exception("Зал не найден.");
+
+        if (!_context.Users.Any(x => x.Id == 1))
+            throw new Exception("Пользователь не найден.");
+
+        var nextId = _context.Bookings
+            .Select(x => x.Id)
+            .DefaultIfEmpty(0)
+            .Max() + 1;
+
         var booking = new Booking
         {
-            Id = _nextId,
-            Number = $"B-{_nextId:D3}",
+            Number = $"B-{nextId:D3}",
             Title = request.Title,
-            HallId = request.HallId,
             Description = request.Description,
+            BookingDate = DateTime.Today,
+            BookingTime = TimeOnly.MinValue,
             Status = "New",
+            RoomId = request.HallId,
+            CreatedByUserId = 1,
             AssigneeUserId = null
         };
 
-        _bookings.Add(booking);
-        _nextId++;
+        _context.Bookings.Add(booking);
+        _context.SaveChanges();
 
         return ToResponse(booking);
     }
 
     public BookingResponse? Assign(int id, int assigneeUserId)
     {
-        var booking = _bookings.FirstOrDefault(x => x.Id == id);
+        var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
+        if (booking == null) return null;
 
-        if (booking == null)
+        if (!_context.Users.Any(x => x.Id == assigneeUserId))
             return null;
 
         booking.AssigneeUserId = assigneeUserId;
+        _context.SaveChanges();
 
         return ToResponse(booking);
     }
 
-    public (BookingResponse? Booking, string? Error) ChangeStatus(
-        int id,
-        string status)
+    public (BookingResponse? Booking, string? Error) ChangeStatus(int id, string status)
     {
-        var booking = _bookings.FirstOrDefault(x => x.Id == id);
+        var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
+        if (booking == null) return (null, null);
 
-        if (booking == null)
-            return (null, null);
-
-        var allowedStatuses = new[]
-        {
-            "New",
-            "InProgress",
-            "Closed",
-            "Cancelled"
-        };
+        var allowedStatuses = new[] { "New", "InProgress", "Closed", "Cancelled" };
 
         if (!allowedStatuses.Contains(status))
             return (null, "Недопустимый статус.");
@@ -75,6 +87,7 @@ public class BookingService
             return (null, "Нельзя начать выполнение без назначенного исполнителя.");
 
         booking.Status = status;
+        _context.SaveChanges();
 
         return (ToResponse(booking), null);
     }
@@ -86,7 +99,7 @@ public class BookingService
             Id = booking.Id,
             Number = booking.Number,
             Title = booking.Title,
-            HallId = booking.HallId,
+            HallId = booking.RoomId,
             Description = booking.Description,
             Status = booking.Status,
             AssigneeUserId = booking.AssigneeUserId
