@@ -96,9 +96,72 @@ npm run dev
 - SQL-запросы с WHERE, ORDER BY, JOIN и GROUP BY;
 - проверка ограничений целостности данных.
 
+## Лабораторная работа №10. Подключение PostgreSQL и Entity Framework Core
+
+### Цель работы
+Подключить базу данных PostgreSQL к серверному приложению ASP.NET Core с использованием Entity Framework Core и обеспечить постоянное хранение данных.
+
+### Выполненные задачи
+- Установлены пакеты Entity Framework Core и Npgsql.
+- Созданы модели `Booking`, `Room` и `User`.
+- Создан контекст базы данных `AppDbContext`.
+- Настроено подключение к PostgreSQL через User Secrets.
+- Создана миграция `InitialCreate`.
+- Миграция применена к базе данных `course_bookings_ef`.
+- Сервис `BookingService` переведён на работу с PostgreSQL через Entity Framework Core.
+- Проверены операции получения, создания и изменения бронирований через Swagger.
+- Проверено сохранение данных после перезапуска сервера.
+
+### Структура проекта
+- `backend/Data/AppDbContext.cs` — контекст базы данных.
+- `backend/Models/` — модели данных.
+- `backend/Migrations/` — миграции Entity Framework Core.
+- `backend/Services/BookingService.cs` — сервис работы с бронированиями.
+- `backend/Program.cs` — настройка приложения и подключения к PostgreSQL.
+- `docs/reports/lab-10.md` — отчёт по лабораторной работе.
+
+### Запуск проекта
+Перейти в папку backend:
+
+```bash
+cd backend
+```
+
+Восстановить зависимости:
+
+```bash
+dotnet restore
+```
+
+Настроить локальную строку подключения через User Secrets:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_bookings_ef;Username=postgres;Password=YOUR_PASSWORD"
+```
+
+Применить миграции:
+
+```bash
+dotnet ef database update
+```
+
+Запустить приложение:
+
+```bash
+dotnet run
+```
+
+Swagger доступен по адресу:
+
+```text
+http://localhost:5025/swagger
+```
+
+Порт может отличаться в зависимости от настроек запуска.
+
+
 Файлы лабораторной работы:
 - `db/schema.sql`
 - `db/seed.sql`
 - `db/queries.sql`
 - `docs/reports/lab-09.md`
- 6fbe133 (ЛР9: схема PostgreSQL и SQL-запросы)
