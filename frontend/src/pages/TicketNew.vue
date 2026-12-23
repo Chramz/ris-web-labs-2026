@@ -2,7 +2,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { addItem } from '../ticketsStore'
+import { addTicket } from '../ticketsStore'
+import { createTicket } from '../api/tickets'
 
 const router = useRouter()
 
@@ -18,36 +19,39 @@ const errors = ref({
   description: ''
 })
 
-function onCreate() {
-  // Сбрасываем старые ошибки
+const isSubmitting = ref(false)
+const submitError = ref('')
+
+async function onCreate() {
+  if (isSubmitting.value) return
+
   errors.value = {
     title: '',
     siteId: '',
     description: ''
   }
 
-  // Проверка названия
+  submitError.value = ''
+
   const title = form.value.title.trim()
-
-  if (title.length < 5 || title.length > 80) {
-    errors.value.title = 'Тема должна содержать от 5 до 80 символов'
-  }
-
-  // Проверка номера зала
   const siteId = form.value.siteId
-
-  if (!Number.isInteger(siteId) || siteId <= 0) {
-    errors.value.siteId = 'ID зала должен быть целым числом больше нуля'
-  }
-
-  // Проверка описания
   const description = form.value.description.trim()
 
-  if (description.length < 10 || description.length > 500) {
-    errors.value.description = 'Описание должно содержать от 10 до 500 символов'
+  if (title.length < 5 || title.length > 80) {
+    errors.value.title =
+      'Название должно содержать от 5 до 80 символов'
   }
 
-  // Если есть ошибки, прекращаем создание
+  if (!Number.isInteger(siteId) || siteId <= 0) {
+    errors.value.siteId =
+      'ID зала должен быть целым числом больше нуля'
+  }
+
+  if (description.length < 10 || description.length > 500) {
+    errors.value.description =
+      'Описание должно содержать от 10 до 500 символов'
+  }
+
   if (
     errors.value.title ||
     errors.value.siteId ||
@@ -56,18 +60,37 @@ function onCreate() {
     return
   }
 
-  // Добавляем запись в общий массив
-  addItem(title, siteId, description)
+  isSubmitting.value = true
 
-  // Очищаем форму
-  form.value = {
-    title: '',
-    siteId: 1,
-    description: ''
+  try {
+    const createdTicket = await createTicket({
+      title,
+      siteId,
+      description
+    })
+
+    addTicket(createdTicket)
+
+    form.value = {
+      title: '',
+      siteId: 1,
+      description: ''
+    }
+
+    router.push('/')
+  } catch (error) {
+    if (error.status === 400) {
+      submitError.value = 'Проверьте поля. Сервер отклонил данные.'
+    } else if (error.status === 500) {
+      submitError.value =
+        'Сервер не смог обработать запрос. Попробуйте позже.'
+    } else {
+      submitError.value =
+        'Нет связи с сервером. Проверьте подключение.'
+    }
+  } finally {
+    isSubmitting.value = false
   }
-
-  // Переходим к списку
-  router.push('/')
 }
 </script>
 
@@ -114,8 +137,12 @@ function onCreate() {
         {{ errors.description }}
       </p>
 
-      <button type="submit">
-        Создать бронирование
+      <p v-if="submitError" class="error">
+        {{ submitError }}
+      </p>
+
+      <button type="submit" :disabled="isSubmitting">
+        {{ isSubmitting ? 'Создаём...' : 'Создать бронирование' }}
       </button>
     </form>
   </main>
@@ -146,13 +173,14 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #0d47a1;
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
 }
 
 .error {
   color: red;
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 14px;
 }
 </style>
