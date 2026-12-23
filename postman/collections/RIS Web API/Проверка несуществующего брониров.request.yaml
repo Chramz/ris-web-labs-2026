@@ -1,0 +1,13 @@
+$kind: http-request
+name: Проверка несуществующего бронирования
+description: ""
+url: http://localhost:5000/api/bookings/999
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \    \"status\": \"InProgress\"\r
+
+    }"
+order: 6000

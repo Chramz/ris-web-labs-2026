@@ -7,6 +7,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IAppInfoService, AppInfoService>();
+builder.Services.AddSingleton<BookingService>();
 
 var app = builder.Build();
 
