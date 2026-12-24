@@ -140,25 +140,26 @@ Frontend: http://localhost:5173
 
 Файлы `.env`, `appsettings.*.json` с секретами, `bin`, `obj`, `node_modules` и дампы базы данных не должны попадать в Git.
 
+## Инструкция
 
-Первое окно — Backend:
+#1. Первое окно — Backend:
 
 cd /d C:\Users\New\Desktop\study\РИС\ris-web-labs-2026\backend
 dotnet run
 
 
-Второе окно — Frontend:
+#2.Второе окно — Frontend:
 
 cd /d C:\Users\New\Desktop\study\РИС\ris-web-labs-2026\frontend
 npm run dev
 
 
-Открыть в браузере:
+#3.Открыть в браузере:
 
 http://localhost:5173
 
 
-Демонстрация базы данных
+#4.Демонстрация базы данных
 
 Открыть pgAdmin 4.
 
