@@ -6,3 +6,4 @@ dist/
 !.env.example
 frontend/.envbackend/bin/
 backend/obj/
+backend/bin/
