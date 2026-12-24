@@ -139,30 +139,3 @@ Frontend: http://localhost:5173
 ## Безопасность
 
 Файлы `.env`, `appsettings.*.json` с секретами, `bin`, `obj`, `node_modules` и дампы базы данных не должны попадать в Git.
-
-## Инструкция
-
-#1. Первое окно — Backend:
-
-cd /d C:\Users\New\Desktop\study\РИС\ris-web-labs-2026\backend
-dotnet run
-
-
-#2.Второе окно — Frontend:
-
-cd /d C:\Users\New\Desktop\study\РИС\ris-web-labs-2026\frontend
-npm run dev
-
-
-#3.Открыть в браузере:
-
-http://localhost:5173
-
-
-#4.Демонстрация базы данных
-
-Открыть pgAdmin 4.
-
-SELECT id, number, title, status, assignee_user_id
-FROM bookings
-ORDER BY id DESC;
