@@ -4,4 +4,5 @@ dist/
 .env
 .env.*
 !.env.example
-frontend/.env
+frontend/.envbackend/bin/
+backend/obj/
