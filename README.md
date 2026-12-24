@@ -71,7 +71,6 @@ CREATE DATABASE course_bookings_ef;
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_bookings_ef;Username=postgres;Password=YOUR_PASSWORD"
 ```
 
-Вместо `YOUR_PASSWORD` укажите пароль PostgreSQL.
 
 Примените миграции:
 
