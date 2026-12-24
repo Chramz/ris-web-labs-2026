@@ -43,8 +43,11 @@ ris-web-labs-2026/
     ├── known-defects.md
     ├── role-matrix.md
     └── reports/
+        ├── lab-09.md
+        ├── lab-10.md
         ├── lab-11.md
-        └── lab-12.md
+        ├── lab-12.md
+        └── lab-13.md
 ```
 
 ## Требования
