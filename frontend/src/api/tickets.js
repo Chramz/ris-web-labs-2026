@@ -1,7 +1,7 @@
 
 import { getToken, logout } from '../services/auth'
 
-const baseUrl = 'http://127.0.0.1:5025'
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 
 async function request(path, options = {}) {
   const headers = {
@@ -65,4 +65,22 @@ export async function createTicket(body) {
     ...data,
     siteId: data.hallId
   }
+}
+
+export async function getAssignees() {
+  return await request('/api/bookings/assignees')
+}
+
+export async function assignTicket(id, assigneeUserId) {
+  return await request(`/api/bookings/${id}/assignee`, {
+    method: 'PATCH',
+    body: JSON.stringify({ assigneeUserId })
+  })
+}
+
+export async function changeTicketStatus(id, status) {
+  return await request(`/api/bookings/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  })
 }

@@ -32,6 +32,13 @@ public class BookingsController : ControllerBase
         return Ok(_bookingService.GetAll());
     }
 
+    [HttpGet("assignees")]
+    [Authorize(Roles = "Teacher")]
+    public IActionResult GetAssignees()
+    {
+        return Ok(_bookingService.GetAssignees());
+    }
+
     [HttpGet("{id}")]
     public IActionResult GetById(int id)
     {
@@ -59,13 +66,13 @@ public class BookingsController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(
-                "CreateBooking failed; hallId={HallId}; error={Error}",
-                request.HallId,
-                ex.GetType().Name);
+    ex,
+    "CreateBooking failed; hallId={HallId}",
+    request.HallId);
 
             return Problem(
                 statusCode: 500,
-                title: "Внутренняя ошибка сервера",
+                title: "Ошибка сервера",
                 detail: "Не удалось создать бронирование.");
         }
     }

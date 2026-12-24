@@ -17,6 +17,16 @@ public class BookingService
     public List<BookingResponse> GetAll() =>
         _context.Bookings.Select(ToResponse).ToList();
 
+    public List<AssigneeResponse> GetAssignees() =>
+        _context.Users
+            .Where(x => x.Role == "RoomAdmin")
+            .Select(x => new AssigneeResponse
+            {
+                Id = x.Id,
+                Name = x.Name
+            })
+            .ToList();
+
     public BookingResponse? GetById(int id)
     {
         var booking = _context.Bookings.FirstOrDefault(x => x.Id == id);
@@ -31,10 +41,11 @@ public class BookingService
         if (!_context.Users.Any(x => x.Id == currentUserId && x.Role == "Teacher"))
             throw new Exception("Пользователь не найден.");
 
-        var nextId = _context.Bookings
-            .Select(x => x.Id)
-            .DefaultIfEmpty(0)
-            .Max() + 1;
+        var lastId = _context.Bookings
+    .Select(x => (int?)x.Id)
+    .Max() ?? 0;
+
+        var nextId = lastId + 1;
 
         var booking = new Booking
         {

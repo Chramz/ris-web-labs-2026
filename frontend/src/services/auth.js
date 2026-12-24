@@ -17,7 +17,7 @@ export function isAuthenticated() {
 }
 
 export async function login(name, password) {
-  const baseUrl = 'http://127.0.0.1:5025'
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 
   const response = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',

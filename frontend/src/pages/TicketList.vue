@@ -2,11 +2,19 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { items, setTickets } from '../ticketsStore'
-import { getTickets } from '../api/tickets'
+import {
+  getTickets,
+  getAssignees,
+  assignTicket,
+  changeTicketStatus
+} from '../api/tickets'
+import { getUser } from '../services/auth'
 import TicketTable from '../components/TicketTable.vue'
 
 const screen = ref('loading')
 const errorMessage = ref('')
+const assignees = ref([])
+const user = getUser()
 
 async function loadTickets() {
   screen.value = 'loading'
@@ -14,22 +22,34 @@ async function loadTickets() {
 
   try {
     const data = await getTickets()
-
     setTickets(data)
 
-    if (data.length === 0) {
-      screen.value = 'empty'
-    } else {
-      screen.value = 'data'
+    if (user?.role === 'Teacher') {
+      assignees.value = await getAssignees()
     }
+
+    screen.value = data.length === 0 ? 'empty' : 'data'
   } catch (error) {
     screen.value = 'error'
+    errorMessage.value = error.message || 'Не удалось загрузить данные'
+  }
+}
 
-    if (error.status) {
-      errorMessage.value = `Ошибка сервера: ${error.status}`
-    } else {
-      errorMessage.value = 'Нет связи с сервером'
-    }
+async function assign(id, assigneeUserId) {
+  try {
+    await assignTicket(id, assigneeUserId)
+    await loadTickets()
+  } catch (error) {
+    alert(error.message || 'Не удалось назначить исполнителя')
+  }
+}
+
+async function changeStatus(id, status) {
+  try {
+    await changeTicketStatus(id, status)
+    await loadTickets()
+  } catch (error) {
+    alert(error.message || 'Не удалось изменить статус')
   }
 }
 
@@ -49,7 +69,13 @@ onMounted(loadTickets)
     </p>
 
     <div v-else-if="screen === 'data'">
-      <TicketTable :items="items" />
+      <TicketTable
+        :items="items"
+        :assignees="assignees"
+        :role="user?.role"
+        @assign="assign"
+        @change-status="changeStatus"
+      />
     </div>
 
     <div v-else-if="screen === 'error'">
