@@ -2,16 +2,16 @@
 
 Адрес: http://localhost:5000, JSON, JWT Bearer. Коды ролей Teacher (администратор), RoomAdmin (тренер). Swagger — /swagger.
 
-| Метод | Путь | Результат | Ошибки |
-|---|---|---|---|
-| POST | /api/auth/login | 200, token, id, name, role | 400, 401 |
-| GET | /api/bookings | 200, массив или [] | 401 |
-| GET | /api/bookings/{id} | 200 | 401, 403, 404 |
-| GET | /api/bookings/rooms | 200, [{id,name}] | 401 |
-| GET | /api/bookings/assignees | 200, [{id,name}] | 401, 403 |
-| POST | /api/bookings | 201, объект + Location | 400, 401, 403, 409 |
-| PATCH | /api/bookings/{id}/assignee | 200, объект | 400, 401, 403, 404, 409 |
-| PATCH | /api/bookings/{id}/status | 200, объект | 400, 401, 403, 404, 409 |
+| Метод | Путь | Тело запроса | Результат | Ошибки |
+|---|---|---|---|---|
+| POST | /api/auth/login | name, password | 200, token, id, name, role | 400, 401 |
+| GET | /api/bookings | — | 200, массив или [] | 401 |
+| GET | /api/bookings/{id} | — | 200 | 401, 403, 404 |
+| GET | /api/bookings/rooms | — | 200, [{id,name}] | 401 |
+| GET | /api/bookings/assignees | — | 200, [{id,name}] | 401, 403 |
+| POST | /api/bookings | title, hallId, description, bookingDate, bookingTime | 201, объект + Location | 400, 401, 403, 409 |
+| PATCH | /api/bookings/{id}/assignee | assigneeUserId | 200, объект | 400, 401, 403, 404, 409 |
+| PATCH | /api/bookings/{id}/status | status | 200, объект | 400, 401, 403, 404, 409 |
 
 При ошибке бизнес-правил возвращается {"message":"..."}; при автоматической валидации ASP.NET — ValidationProblemDetails. 500 — безопасный ProblemDetails, без трассировки в клиенте. DELETE отсутствует.
 
@@ -57,3 +57,7 @@ PATCH /api/bookings/17/assignee, тело `{"assigneeUserId":2}`. Только �
 PATCH /api/bookings/17/status, тело `{"status":"InProgress"}`. Назначенный тренер может New → InProgress → Closed, New/InProgress → Cancelled. Администратор может отменить собственную New. Неизвестный код — 400; конфликт процесса — 409; чужая назначенная запись — 403. Не назначенная запись не переводится в InProgress (409).
 
 В списке администратора все брони; тренера — только его назначения. Номер и id одинаковы во всех ответах, в SQL и на экране.
+
+## Границы API
+
+В запросах списка не передаётся идентификатор тренера: сервер определяет пользователя и роль по JWT. Фильтрация в интерфейсе работает над уже разрешённым сервером набором записей. Схема и DTO согласованы: `hallId` — это `RoomId`, а не текстовое название; `assigneeUserId` может быть null в новой брони. Человекочитаемый `number` не используется вместо `id` в URL.
