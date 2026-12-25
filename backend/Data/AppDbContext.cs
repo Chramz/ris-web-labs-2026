@@ -35,8 +35,10 @@ public class AppDbContext : DbContext
             entity.HasIndex(x => x.Name).IsUnique();
 
             entity.HasData(
-                new Room { Id = 1, Name = "Спортивный зал №1" },
-                new Room { Id = 2, Name = "Спортивный зал №2" }
+                new Room { Id = 1, Name = "Игровой зал №1" },
+                new Room { Id = 2, Name = "Тренажёрный зал №2" },
+                new Room { Id = 3, Name = "Зал групповых занятий №3" },
+                new Room { Id = 4, Name = "Зал единоборств №4" }
             );
         });
 
@@ -65,7 +67,9 @@ public class AppDbContext : DbContext
 
             entity.HasData(
                 new User { Id = 1, Name = "Иванов Иван", Role = "Teacher", PasswordHash = string.Empty },
-                new User { Id = 2, Name = "Петров Пётр", Role = "RoomAdmin", PasswordHash = string.Empty }
+                new User { Id = 2, Name = "Петров Пётр", Role = "RoomAdmin", PasswordHash = string.Empty },
+                new User { Id = 3, Name = "Смирнова Анна", Role = "RoomAdmin", PasswordHash = string.Empty },
+                new User { Id = 4, Name = "Соколов Максим", Role = "RoomAdmin", PasswordHash = string.Empty }
             );
         });
 
@@ -136,6 +140,7 @@ public class AppDbContext : DbContext
             entity.HasIndex(x => x.Status);
             entity.HasIndex(x => x.RoomId);
             entity.HasIndex(x => x.CreatedAt);
+            entity.HasIndex(x => new { x.BookingDate, x.BookingTime, x.RoomId });
 
             entity.HasOne(x => x.Room)
                 .WithMany(x => x.Bookings)

@@ -1,87 +1,33 @@
-
 <script setup>
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getUser, isAuthenticated, logout } from '../services/auth'
-
-const router = useRouter()
-
-const user = computed(() => getUser())
-const authorized = computed(() => isAuthenticated())
-
-function signOut() {
-  logout()
-  router.push('/login')
-}
+import { CalendarDays, LayoutGrid, LogOut, Plus, Activity, Building2 } from 'lucide-vue-next'
+import { currentUser, logout, USE_MOCK } from '../services/auth'
+import { initials, roleName, ROLES } from '../utils/schedule'
+const router=useRouter()
+function signOut(){ logout(); router.push('/login') }
 </script>
 
 <template>
-  <header class="header">
-    <h2>Бронирование спортивного зала</h2>
-
-    <nav>
-      <router-link v-if="authorized" to="/">
-        Список бронирований
-      </router-link>
-
-      <router-link
-        v-if="authorized && user?.role === 'Teacher'"
-        to="/new"
-      >
-        Создать бронирование
-      </router-link>
-
-      <router-link v-if="!authorized" to="/login">
-        Вход
-      </router-link>
-
-      <span v-if="authorized" class="user">
-        {{ user?.name }} ({{ user?.role }})
-      </span>
-
-      <button v-if="authorized" type="button" @click="signOut">
-        Выйти
-      </button>
-    </nav>
-  </header>
+  <aside class="sidebar">
+    <router-link to="/" class="brand">
+      <span class="brand-icon"><Activity :size="26" :stroke-width="2.7"/></span>
+      <span>точка<span class="brand-accent">спорта</span><small>Управление комплексом</small></span>
+    </router-link>
+    <div class="sidebar-main">
+      <p class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+      <nav class="side-nav">
+        <router-link to="/" exact-active-class="nav-active"><CalendarDays :size="20"/><span>{{currentUser?.role===ROLES.coordinator?'Расписание':'Мои тренировки'}}</span></router-link>
+        <router-link to="/rooms" active-class="nav-active"><LayoutGrid :size="20"/><span>Спортивные залы</span></router-link>
+        <router-link v-if="currentUser?.role===ROLES.coordinator" to="/new" active-class="nav-active"><Plus :size="20"/><span>Создать занятие</span></router-link>
+      </nav>
+      <div class="sidebar-space"/>
+      <div class="complex-info"><Building2 :size="19"/><div><strong>СК «Точка спорта»</strong><small>08:00 – 22:00 ежедневно</small></div></div>
+      <div class="account">
+        <div class="avatar dark">{{initials(currentUser?.name)}}</div>
+        <div class="account-name"><strong>{{currentUser?.name}}</strong><small>{{roleName(currentUser?.role)}}</small></div>
+        <button class="icon-btn logout" type="button" title="Выйти" aria-label="Выйти" @click="signOut"><LogOut :size="18"/></button>
+      </div>
+      <small v-if="USE_MOCK" class="demo-label">Демонстрационный режим</small>
+    </div>
+  </aside>
 </template>
-
-<style scoped>
-.header {
-  background: #1976d2;
-  color: white;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 25px;
-}
-
-.header h2 {
-  margin-top: 0;
-}
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-}
-
-nav a.router-link-active {
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.user {
-  margin-left: auto;
-}
-
-button {
-  padding: 8px 12px;
-  cursor: pointer;
-}
-</style>

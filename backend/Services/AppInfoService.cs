@@ -8,9 +8,9 @@ public class AppInfoService : IAppInfoService
     {
         return new AppInfo
         {
-            Name = "RIS Web API",
-            Description = "Серверная часть информационной системы бронирования спортивного зала",
-            Version = "1.0.0"
+            Name = "Точка спорта — Web API",
+            Description = "Серверная часть системы управления расписанием спортивного комплекса",
+            Version = "2.0.0"
         };
     }
 }

@@ -1,4 +1,3 @@
-
 using backend.Dtos;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -9,115 +8,53 @@ namespace backend.Controllers;
 
 [ApiController]
 [Route("api/bookings")]
-[Authorize]
-public class BookingsController : ControllerBase
+[Authorize(Roles = BookingRoles.Coordinator + "," + BookingRoles.Coach)]
+public class BookingsController(BookingService service, ILogger<BookingsController> logger) : ControllerBase
 {
-    private readonly BookingService _bookingService;
-    private readonly ILogger<BookingsController> _logger;
-
-    public BookingsController(
-        BookingService bookingService,
-        ILogger<BookingsController> logger)
-    {
-        _bookingService = bookingService;
-        _logger = logger;
-    }
-
-    private int CurrentUserId =>
-        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private bool IsCoordinator => User.IsInRole(BookingRoles.Coordinator);
 
     [HttpGet]
-    public IActionResult GetAll()
-    {
-        return Ok(_bookingService.GetAll());
-    }
+    public IActionResult GetAll() => Safe(() => Ok(service.GetAll(CurrentUserId, IsCoordinator)));
+
+    [HttpGet("rooms")]
+    public IActionResult GetRooms() => Safe(() => Ok(service.GetRooms()));
 
     [HttpGet("assignees")]
-    [Authorize(Roles = "Teacher")]
-    public IActionResult GetAssignees()
-    {
-        return Ok(_bookingService.GetAssignees());
-    }
+    [Authorize(Roles = BookingRoles.Coordinator)]
+    public IActionResult GetAssignees() => Safe(() => Ok(service.GetAssignees()));
 
-    [HttpGet("{id}")]
-    public IActionResult GetById(int id)
-    {
-        var booking = _bookingService.GetById(id);
-
-        if (booking == null)
-            return NotFound();
-
-        return Ok(booking);
-    }
+    [HttpGet("{id:int}")]
+    public IActionResult GetById(int id) => Safe(() => Ok(service.GetById(id, CurrentUserId, IsCoordinator)));
 
     [HttpPost]
-    [Authorize(Roles = "Teacher")]
-    public IActionResult Create(CreateBookingRequest request)
+    [Authorize(Roles = BookingRoles.Coordinator)]
+    public IActionResult Create(CreateBookingRequest request) => Safe(() =>
     {
-        try
-        {
-            var booking = _bookingService.Create(request, CurrentUserId);
+        var booking = service.Create(request, CurrentUserId);
+        return CreatedAtAction(nameof(GetById), new { id = booking.Id }, booking);
+    });
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = booking.Id },
-                booking);
+    [HttpPatch("{id:int}/assignee")]
+    [Authorize(Roles = BookingRoles.Coordinator)]
+    public IActionResult Assign(int id, AssignBookingRequest request) =>
+        Safe(() => Ok(service.Assign(id, request.AssigneeUserId)));
+
+    [HttpPatch("{id:int}/status")]
+    public IActionResult ChangeStatus(int id, ChangeBookingStatusRequest request) =>
+        Safe(() => Ok(service.ChangeStatus(id, CurrentUserId, IsCoordinator, request.Status)));
+
+    private IActionResult Safe(Func<IActionResult> action)
+    {
+        try { return action(); }
+        catch (BookingRuleException ex)
+        {
+            return StatusCode(ex.StatusCode, new { message = ex.Message });
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-    ex,
-    "CreateBooking failed; hallId={HallId}",
-    request.HallId);
-
-            return Problem(
-                statusCode: 500,
-                title: "Ошибка сервера",
-                detail: "Не удалось создать бронирование.");
+            logger.LogError("Booking operation {Method} failed: {ErrorType}", Request.Method, ex.GetType().Name);
+            return Problem(statusCode: 500, title: "РћС€РёР±РєР° СЃРµСЂРІРµСЂР°", detail: "РќРµ СѓРґР°Р»РѕСЃСЊ РІС‹РїРѕР»РЅРёС‚СЊ РѕРїРµСЂР°С†РёСЋ.");
         }
-    }
-
-    [HttpPatch("{id}/assignee")]
-    [Authorize(Roles = "Teacher")]
-    public IActionResult Assign(int id, AssignBookingRequest request)
-    {
-        var existingBooking = _bookingService.GetById(id);
-
-        if (existingBooking == null)
-            return NotFound();
-
-        var booking = _bookingService.Assign(
-            id,
-            request.AssigneeUserId);
-
-        if (booking == null)
-            return BadRequest(new
-            {
-                message = "Исполнитель не найден или не является администратором зала."
-            });
-
-        return Ok(booking);
-    }
-
-    [HttpPatch("{id}/status")]
-    [Authorize(Roles = "RoomAdmin")]
-    public IActionResult ChangeStatus(
-        int id,
-        ChangeBookingStatusRequest request)
-    {
-        var booking = _bookingService.GetById(id);
-
-        if (booking == null)
-            return NotFound();
-
-        if (booking.AssigneeUserId != CurrentUserId)
-            return Forbid();
-
-        var result = _bookingService.ChangeStatus(id, request.Status);
-
-        if (result.Error != null)
-            return BadRequest(new { message = result.Error });
-
-        return Ok(result.Booking);
     }
 }

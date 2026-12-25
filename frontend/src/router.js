@@ -4,6 +4,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import TicketList from './pages/TicketList.vue'
 import TicketNew from './pages/TicketNew.vue'
 import Login from './pages/Login.vue'
+import Rooms from './pages/Rooms.vue'
 import { getUser, isAuthenticated } from './services/auth'
 
 const routes = [
@@ -20,10 +21,12 @@ const routes = [
       role: 'Teacher'
     }
   },
+  { path: '/rooms', component: Rooms, meta: { requiresAuth: true } },
   {
     path: '/login',
     component: Login
-  }
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 const router = createRouter({

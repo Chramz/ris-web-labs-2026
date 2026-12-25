@@ -1,104 +1,25 @@
-
 <script setup>
-defineProps({
-  items: {
-    type: Array,
-    required: true
-  },
-  assignees: {
-    type: Array,
-    default: () => []
-  },
-  role: {
-    type: String,
-    default: ''
-  }
-})
-
-defineEmits(['assign', 'change-status'])
+import { ChevronRight } from 'lucide-vue-next'
+import StatusBadge from './StatusBadge.vue'
+import RoomIcon from './RoomIcon.vue'
+import { dateLabel, timeRange, initials } from '../utils/schedule'
+defineProps({items:{type:Array,required:true}})
+defineEmits(['open'])
 </script>
-
 <template>
-  <table>
-    <thead>
-      <tr>
-        <th>Номер</th>
-        <th>Название</th>
-        <th>ID зала</th>
-        <th>Описание</th>
-        <th>Статус</th>
-        <th>Исполнитель</th>
-        <th>Действие</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr v-for="item in items" :key="item.id">
-        <td>{{ item.number }}</td>
-        <td>{{ item.title }}</td>
-        <td>{{ item.siteId }}</td>
-        <td>{{ item.description }}</td>
-        <td>{{ item.status }}</td>
-
-        <td>
-          <select
-            v-if="role === 'Teacher'"
-            :value="item.assigneeUserId || ''"
-            @change="$emit('assign', item.id, Number($event.target.value))"
-          >
-            <option value="" disabled>Выбрать исполнителя</option>
-            <option
-              v-for="person in assignees"
-              :key="person.id"
-              :value="person.id"
-            >
-              {{ person.name }}
-            </option>
-          </select>
-
-          <span v-else>
-            {{ item.assigneeUserId || 'Не назначен' }}
-          </span>
-        </td>
-
-        <td>
-          <button
-            v-if="role === 'RoomAdmin' && item.status === 'New'"
-            type="button"
-            @click="$emit('change-status', item.id, 'InProgress')"
-          >
-            Начать выполнение
-          </button>
-
-          <span v-else-if="role === 'RoomAdmin'">
-            —
-          </span>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table class="booking-table">
+      <thead><tr><th>Занятие / номер</th><th>Дата и время</th><th>Зал</th><th>Тренер</th><th>Статус</th><th><span class="sr-only">Действия</span></th></tr></thead>
+      <tbody>
+        <tr v-for="item in items" :key="item.id">
+          <td><button class="text-btn title-link" @click="$emit('open',item)">{{item.title}}</button><span class="subline">{{item.number}} · ID {{item.id}}</span></td>
+          <td><strong>{{dateLabel(item.bookingDate,{day:'numeric',month:'short'})}}</strong><span class="subline">{{timeRange(item.bookingTime)}}</span></td>
+          <td><div class="inline-room"><RoomIcon :room="item" small/><span>{{item.hallName}}</span></div></td>
+          <td><div v-if="item.assigneeName" class="person"><span class="avatar small">{{initials(item.assigneeName)}}</span>{{item.assigneeName}}</div><span v-else class="needs-assignment">Не назначен</span></td>
+          <td><StatusBadge :status="item.status"/></td>
+          <td><button class="icon-btn" aria-label="Открыть занятие" @click="$emit('open',item)"><ChevronRight :size="20"/></button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
-
-<style scoped>
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: white;
-}
-
-th,
-td {
-  border: 1px solid #ccc;
-  padding: 12px;
-  text-align: left;
-}
-
-th {
-  background: #e3f2fd;
-}
-
-select,
-button {
-  padding: 8px;
-}
-</style>

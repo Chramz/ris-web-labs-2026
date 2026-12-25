@@ -1,50 +1,41 @@
-
+import { shallowRef } from 'vue'
+import { mockLogin } from '../api/mockTickets'
 const TOKEN_KEY = 'booking_token'
 const USER_KEY = 'booking_user'
-
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+function restoreUser() {
+  try {
+    const data = JSON.parse(localStorage.getItem(USER_KEY) || 'null')
+    return data?.mock === USE_MOCK && data?.id ? data : null
+  } catch { return null }
 }
-
-export function getUser() {
-  const value = localStorage.getItem(USER_KEY)
-
-  return value ? JSON.parse(value) : null
-}
-
-export function isAuthenticated() {
-  return Boolean(getToken())
-}
-
+export const currentUser = shallowRef(restoreUser())
+export function getToken() { return currentUser.value ? localStorage.getItem(TOKEN_KEY) : null }
+export function getUser() { return currentUser.value }
+export function isAuthenticated() { return Boolean(getToken()) }
 export async function login(name, password) {
   const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-
-  const response = await fetch(`${baseUrl}/api/auth/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ name, password })
-  })
-
-  const data = await response.json()
-
-  if (!response.ok) {
-    const error = new Error(data.message || 'Неверный логин или пароль')
-    error.status = response.status
-    throw error
+  let data
+  if (USE_MOCK) data = await mockLogin(name, password)
+  else {
+    let response
+    try {
+      response = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), password })
+      })
+    } catch { throw new Error('Нет связи с сервером') }
+    data = await response.json().catch(() => null)
+    if (!response.ok) throw Object.assign(new Error(data?.message || 'Не удалось войти'), { status: response.status })
   }
-
+  const user = { id: data.id, name: data.name, role: data.role, mock: USE_MOCK }
   localStorage.setItem(TOKEN_KEY, data.token)
-  localStorage.setItem(USER_KEY, JSON.stringify({
-    name: data.name,
-    role: data.role
-  }))
-
+  localStorage.setItem(USER_KEY, JSON.stringify(user))
+  currentUser.value = user
   return data
 }
-
 export function logout() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USER_KEY)
+  currentUser.value = null
 }
