@@ -94,6 +94,8 @@ namespace backend.Migrations
 
                     b.HasIndex("Status");
 
+                    b.HasIndex("BookingDate", "BookingTime", "RoomId");
+
                     b.ToTable("bookings", null, t =>
                         {
                             t.HasCheckConstraint("bookings_description_check", "char_length(description) BETWEEN 10 AND 500");
@@ -130,12 +132,22 @@ namespace backend.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Спортивный зал №1"
+                            Name = "Игровой зал №1"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Спортивный зал №2"
+                            Name = "Тренажёрный зал №2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Зал групповых занятий №3"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Зал единоборств №4"
                         });
                 });
 
@@ -183,6 +195,20 @@ namespace backend.Migrations
                         {
                             Id = 2,
                             Name = "Петров Пётр",
+                            PasswordHash = "",
+                            Role = "RoomAdmin"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Смирнова Анна",
+                            PasswordHash = "",
+                            Role = "RoomAdmin"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Соколов Максим",
                             PasswordHash = "",
                             Role = "RoomAdmin"
                         });

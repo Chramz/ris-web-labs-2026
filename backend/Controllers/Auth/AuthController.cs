@@ -35,7 +35,7 @@ public class AuthController : ControllerBase
             .FirstOrDefaultAsync(x => x.Name == request.Name);
 
         if (user == null || string.IsNullOrEmpty(user.PasswordHash))
-            return Unauthorized(new { message = "Неверный логин или пароль." });
+            return Unauthorized(new { message = "РќРµРІРµСЂРЅС‹Р№ Р»РѕРіРёРЅ РёР»Рё РїР°СЂРѕР»СЊ." });
 
         var result = _hasher.VerifyHashedPassword(
             user,
@@ -43,10 +43,10 @@ public class AuthController : ControllerBase
             request.Password);
 
         if (result == PasswordVerificationResult.Failed)
-            return Unauthorized(new { message = "Неверный логин или пароль." });
+            return Unauthorized(new { message = "РќРµРІРµСЂРЅС‹Р№ Р»РѕРіРёРЅ РёР»Рё РїР°СЂРѕР»СЊ." });
 
         var key = _configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("Не задан Jwt:Key.");
+            ?? throw new InvalidOperationException("РќРµ Р·Р°РґР°РЅ Jwt:Key.");
 
         var issuer = _configuration["Jwt:Issuer"]!;
         var audience = _configuration["Jwt:Audience"]!;
@@ -72,6 +72,7 @@ public class AuthController : ControllerBase
         return Ok(new LoginResponse
         {
             Token = new JwtSecurityTokenHandler().WriteToken(token),
+            Id = user.Id,
             Name = user.Name,
             Role = user.Role
         });

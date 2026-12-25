@@ -4,6 +4,10 @@ dist/
 .env
 .env.*
 !.env.example
-frontend/.envbackend/bin/
-backend/obj/
 backend/bin/
+backend/obj/
+*.user
+backend/appsettings.Local.json
+*.dump
+
+frontend/test-*.png

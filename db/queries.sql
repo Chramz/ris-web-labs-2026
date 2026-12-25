@@ -1,46 +1,24 @@
+-- ЛР9. Фильтр и сортировка.
+SELECT number,title,status,booking_date,booking_time FROM bookings
+WHERE status='New' ORDER BY booking_date,booking_time;
 
--- Лабораторная работа 9
--- Примеры SQL-запросов
+-- JOIN: название зала, создатель и назначенный тренер.
+SELECT b.id,b.number,b.title,b.booking_date,b.booking_time,r.name AS room_name,
+       u.name AS coordinator_name,c.name AS coach_name,b.status
+FROM bookings b
+JOIN rooms r ON r.id=b.room_id JOIN users u ON u.id=b.created_by_user_id
+LEFT JOIN users c ON c.id=b.assignee_user_id
+ORDER BY b.booking_date,b.booking_time;
 
--- 1. Фильтрация и сортировка:
--- Получение новых бронирований, начиная с самых поздних дат.
-SELECT number, title, status, booking_date
-FROM bookings
-WHERE status = 'New'
-ORDER BY booking_date DESC;
+-- GROUP BY: все четыре статуса представлены в seed.
+SELECT status, COUNT(*) AS booking_count FROM bookings GROUP BY status ORDER BY status;
 
--- 2. JOIN:
--- Получение бронирований вместе с названиями залов
--- и именами создавших их пользователей.
-SELECT
-    b.number,
-    b.title,
-    r.name AS room_name,
-    u.name AS creator_name,
-    b.status
-FROM bookings AS b
-JOIN rooms AS r
-    ON r.id = b.room_id
-JOIN users AS u
-    ON u.id = b.created_by_user_id
-ORDER BY b.booking_date DESC;
+-- Загрузка залов на день (число непересекающихся неотменённых слотов, 14 часов).
+SELECT r.id,r.name,COUNT(b.id) AS sessions,
+       ROUND(COUNT(b.id) * 100.0 / 14,1) AS occupancy_percent
+FROM rooms r LEFT JOIN bookings b
+ON b.room_id=r.id AND b.booking_date=CURRENT_DATE AND b.status<>'Cancelled'
+GROUP BY r.id,r.name ORDER BY r.id;
 
--- 3. GROUP BY:
--- Подсчёт количества бронирований по каждому статусу.
-SELECT
-    status,
-    COUNT(*) AS booking_count
-FROM bookings
-GROUP BY status
-ORDER BY status;
-
--- 4. GROUP BY:
--- Подсчёт количества бронирований в каждом спортивном зале.
-SELECT
-    r.name AS room_name,
-    COUNT(b.id) AS booking_count
-FROM rooms AS r
-LEFT JOIN bookings AS b
-    ON b.room_id = r.id
-GROUP BY r.id, r.name
-ORDER BY r.name;
+-- Проверка записи по ID во время демонстрации:
+-- SELECT id,number,title,status,booking_date,booking_time,assignee_user_id FROM bookings WHERE id=17;
