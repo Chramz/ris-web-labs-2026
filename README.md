@@ -132,6 +132,8 @@ FROM bookings WHERE id = 17; -- подставить ID созданной за�
 
 ## Проверки и документация
 
+- [История всех лабораторных работ и исходные коммиты](docs/lab-history.md).
+
 - `python tests/api_smoke.py` — интеграционные проверки API (создаёт учебные записи; запускать только на тестовой БД).
 - [Актуальные требования](docs/lab-01-requirements.md), [заявка](docs/project-proposal.md).
 - [Архитектура](docs/architecture.md), [модель](docs/data-model.md), [контракт](docs/api-contract.md), [материал для защиты](docs/kursovaya-zapiska.md).
