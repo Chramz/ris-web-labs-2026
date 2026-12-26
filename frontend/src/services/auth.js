@@ -22,7 +22,7 @@ export async function login(name, password) {
     try {
       response = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), password })
+        body: JSON.stringify({ login: name.trim(), password })
       })
     } catch { throw new Error('Нет связи с сервером') }
     data = await response.json().catch(() => null)

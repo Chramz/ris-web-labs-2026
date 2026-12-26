@@ -1,0 +1,21 @@
+{
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=course_bookings_ef;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
+  },
+  "Jwt": {
+    "Issuer": "SportPoint",
+    "Audience": "SportPointFrontend",
+    "Key": "YOUR_RANDOM_SECRET_KEY"
+  },
+  "SeedUsers": {
+    "TeacherPassword": "YOUR_LOCAL_DEMO_ADMIN_PASSWORD",
+    "RoomAdminPassword": "YOUR_LOCAL_DEMO_COACH_PASSWORD",
+    "DemoBookings": true
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

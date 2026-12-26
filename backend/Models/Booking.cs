@@ -17,6 +17,8 @@ public class Booking
 
     public string Status { get; set; } = "New";
 
+    public BookingStatus StatusReference { get; set; } = null!;
+
     public int RoomId { get; set; }
 
     public Room Room { get; set; } = null!;

@@ -15,9 +15,36 @@ public class AppDbContext : DbContext
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<UserRole> Roles => Set<UserRole>();
+    public DbSet<BookingStatus> BookingStatuses => Set<BookingStatus>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.ToTable("roles");
+            entity.HasKey(x => x.Code);
+            entity.Property(x => x.Code).HasColumnName("code").HasMaxLength(30);
+            entity.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
+            entity.HasData(
+                new UserRole { Code = "Teacher", Name = "Администратор" },
+                new UserRole { Code = "RoomAdmin", Name = "Тренер" });
+        });
+
+        modelBuilder.Entity<BookingStatus>(entity =>
+        {
+            entity.ToTable("booking_statuses");
+            entity.HasKey(x => x.Code);
+            entity.Property(x => x.Code).HasColumnName("code").HasMaxLength(20);
+            entity.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
+            entity.HasData(
+                new BookingStatus { Code = "New", Name = "Запланировано" },
+                new BookingStatus { Code = "InProgress", Name = "В процессе" },
+                new BookingStatus { Code = "Closed", Name = "Завершено" },
+                new BookingStatus { Code = "Cancelled", Name = "Отменено" });
+        });
 
         modelBuilder.Entity<Room>(entity =>
         {
@@ -44,12 +71,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.ToTable("users", table =>
-            {
-                table.HasCheckConstraint(
-                    "users_role_check",
-                    "role IN ('Teacher', 'RoomAdmin')");
-            });
+            entity.ToTable("users");
 
             entity.HasKey(x => x.Id);
 
@@ -60,16 +82,32 @@ public class AppDbContext : DbContext
                 .HasMaxLength(100)
                 .IsRequired();
 
+            entity.Property(x => x.Login)
+                .HasColumnName("login")
+                .HasMaxLength(100)
+                .IsRequired();
+            entity.HasIndex(x => x.Login).IsUnique();
+
+            entity.Property(x => x.PasswordHash)
+                .HasColumnName("password_hash")
+                .HasMaxLength(256)
+                .IsRequired();
+
             entity.Property(x => x.Role)
                 .HasColumnName("role")
                 .HasMaxLength(30)
                 .IsRequired();
 
+            entity.HasOne(x => x.RoleReference)
+                .WithMany(x => x.Users)
+                .HasForeignKey(x => x.Role)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasData(
-                new User { Id = 1, Name = "Иванов Иван", Role = "Teacher", PasswordHash = string.Empty },
-                new User { Id = 2, Name = "Петров Пётр", Role = "RoomAdmin", PasswordHash = string.Empty },
-                new User { Id = 3, Name = "Смирнова Анна", Role = "RoomAdmin", PasswordHash = string.Empty },
-                new User { Id = 4, Name = "Соколов Максим", Role = "RoomAdmin", PasswordHash = string.Empty }
+                new User { Id = 1, Name = "Иванов Иван", Login = "Иванов Иван", Role = "Teacher", PasswordHash = string.Empty },
+                new User { Id = 2, Name = "Петров Пётр", Login = "Петров Пётр", Role = "RoomAdmin", PasswordHash = string.Empty },
+                new User { Id = 3, Name = "Смирнова Анна", Login = "Смирнова Анна", Role = "RoomAdmin", PasswordHash = string.Empty },
+                new User { Id = 4, Name = "Соколов Максим", Login = "Соколов Максим", Role = "RoomAdmin", PasswordHash = string.Empty }
             );
         });
 
@@ -85,9 +123,6 @@ public class AppDbContext : DbContext
                     "bookings_description_check",
                     "char_length(description) BETWEEN 10 AND 500");
 
-                table.HasCheckConstraint(
-                    "bookings_status_check",
-                    "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
             });
 
             entity.HasKey(x => x.Id);
@@ -141,6 +176,11 @@ public class AppDbContext : DbContext
             entity.HasIndex(x => x.RoomId);
             entity.HasIndex(x => x.CreatedAt);
             entity.HasIndex(x => new { x.BookingDate, x.BookingTime, x.RoomId });
+
+            entity.HasOne(x => x.StatusReference)
+                .WithMany(x => x.Bookings)
+                .HasForeignKey(x => x.Status)
+                .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(x => x.Room)
                 .WithMany(x => x.Bookings)

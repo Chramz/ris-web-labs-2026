@@ -6,7 +6,11 @@ public class User
 
     public string Name { get; set; } = string.Empty;
 
+    public string Login { get; set; } = string.Empty;
+
     public string Role { get; set; } = string.Empty;
+
+    public UserRole RoleReference { get; set; } = null!;
 
     public string PasswordHash { get; set; } = string.Empty;
 

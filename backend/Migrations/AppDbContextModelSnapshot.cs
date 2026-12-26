@@ -100,9 +100,47 @@ namespace backend.Migrations
                         {
                             t.HasCheckConstraint("bookings_description_check", "char_length(description) BETWEEN 10 AND 500");
 
-                            t.HasCheckConstraint("bookings_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
-
                             t.HasCheckConstraint("bookings_title_check", "char_length(title) BETWEEN 5 AND 80");
+                        });
+                });
+
+            modelBuilder.Entity("backend.Models.BookingStatus", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("booking_statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "New",
+                            Name = "Запланировано"
+                        },
+                        new
+                        {
+                            Code = "InProgress",
+                            Name = "В процессе"
+                        },
+                        new
+                        {
+                            Code = "Closed",
+                            Name = "Завершено"
+                        },
+                        new
+                        {
+                            Code = "Cancelled",
+                            Name = "Отменено"
                         });
                 });
 
@@ -160,6 +198,12 @@ namespace backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("login");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -168,7 +212,9 @@ namespace backend.Migrations
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("password_hash");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -178,15 +224,18 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("users", null, t =>
-                        {
-                            t.HasCheckConstraint("users_role_check", "role IN ('Teacher', 'RoomAdmin')");
-                        });
+                    b.HasIndex("Login")
+                        .IsUnique();
+
+                    b.HasIndex("Role");
+
+                    b.ToTable("users", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
+                            Login = "Иванов Иван",
                             Name = "Иванов Иван",
                             PasswordHash = "",
                             Role = "Teacher"
@@ -194,6 +243,7 @@ namespace backend.Migrations
                         new
                         {
                             Id = 2,
+                            Login = "Петров Пётр",
                             Name = "Петров Пётр",
                             PasswordHash = "",
                             Role = "RoomAdmin"
@@ -201,6 +251,7 @@ namespace backend.Migrations
                         new
                         {
                             Id = 3,
+                            Login = "Смирнова Анна",
                             Name = "Смирнова Анна",
                             PasswordHash = "",
                             Role = "RoomAdmin"
@@ -208,9 +259,40 @@ namespace backend.Migrations
                         new
                         {
                             Id = 4,
+                            Login = "Соколов Максим",
                             Name = "Соколов Максим",
                             PasswordHash = "",
                             Role = "RoomAdmin"
+                        });
+                });
+
+            modelBuilder.Entity("backend.Models.UserRole", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "Teacher",
+                            Name = "Администратор"
+                        },
+                        new
+                        {
+                            Code = "RoomAdmin",
+                            Name = "Тренер"
                         });
                 });
 
@@ -233,11 +315,35 @@ namespace backend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("backend.Models.BookingStatus", "StatusReference")
+                        .WithMany("Bookings")
+                        .HasForeignKey("Status")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("AssigneeUser");
 
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("Room");
+
+                    b.Navigation("StatusReference");
+                });
+
+            modelBuilder.Entity("backend.Models.User", b =>
+                {
+                    b.HasOne("backend.Models.UserRole", "RoleReference")
+                        .WithMany("Users")
+                        .HasForeignKey("Role")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RoleReference");
+                });
+
+            modelBuilder.Entity("backend.Models.BookingStatus", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 
             modelBuilder.Entity("backend.Models.Room", b =>
@@ -250,6 +356,11 @@ namespace backend.Migrations
                     b.Navigation("AssignedBookings");
 
                     b.Navigation("CreatedBookings");
+                });
+
+            modelBuilder.Entity("backend.Models.UserRole", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

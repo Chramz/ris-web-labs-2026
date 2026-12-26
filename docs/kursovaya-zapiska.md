@@ -10,7 +10,7 @@
 
 ## Архитектура и технологии
 
-Vue 3 + Vite (5173) → ASP.NET Core Web API (5000) → PostgreSQL (5432) через EF Core. JWT защищает API. Клиент не обращается к БД напрямую. См. architecture.md, data-model.md и api-contract.md. Главная сущность Booking, справочники Room и User.
+Vue 3 + Vite (5173) → ASP.NET Core Web API (5000) → PostgreSQL (5432) через EF Core. JWT защищает API. Клиент не обращается к БД напрямую. См. architecture.md, data-model.md и api-contract.md. Главная сущность Booking, справочники Room и User, отдельные таблицы roles и booking_statuses с внешними ключами на code.
 
 ## Программная реализация
 
@@ -18,7 +18,7 @@ Vue 3 + Vite (5173) → ASP.NET Core Web API (5000) → PostgreSQL (5432) чер
 
 ## Защита и проверка
 
-Гость получает 401, чужой тренер — 403, нарушение состояния — 409, несуществующий id — 404, неверные поля — 400. Проверка не только на UI. Хэш пароля — ASP.NET Identity PasswordHasher, секреты — User Secrets. Тесты: tests/api_smoke.py; проверка и ограничение — acceptance-check.md и known-defects.md.
+Гость получает 401, чужой тренер — 403, нарушение состояния — 409, несуществующий id — 404, неверные поля — 400. Проверка не только на UI. Вход по уникальному login, хэш пароля — ASP.NET Identity PasswordHasher в password_hash varchar(256), секреты — User Secrets. Тесты: tests/api_smoke.py; проверка и ограничение — acceptance-check.md и known-defects.md.
 
 ## Заключение
 

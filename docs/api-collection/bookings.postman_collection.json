@@ -60,7 +60,7 @@
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"{{adminName}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "raw": "{\n  \"password\": \"{{adminPassword}}\",\n  \"login\": \"{{adminName}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -95,7 +95,7 @@
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"{{coachName}}\",\n  \"password\": \"{{coachPassword}}\"\n}",
+          "raw": "{\n  \"password\": \"{{coachPassword}}\",\n  \"login\": \"{{coachName}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -131,7 +131,7 @@
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Смирнова Анна\",\n  \"password\": \"{{coachPassword}}\"\n}",
+          "raw": "{\n  \"password\": \"{{coachPassword}}\",\n  \"login\": \"Смирнова Анна\"\n}",
           "options": {
             "raw": {
               "language": "json"

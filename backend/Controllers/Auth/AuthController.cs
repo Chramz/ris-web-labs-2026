@@ -31,8 +31,12 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
+        var login = (request.Login ?? request.Name)?.Trim();
+        if (string.IsNullOrWhiteSpace(login))
+            return BadRequest(new { message = "Укажите логин." });
+
         var user = await _context.Users
-            .FirstOrDefaultAsync(x => x.Name == request.Name);
+            .SingleOrDefaultAsync(x => x.Login == login);
 
         if (user == null || string.IsNullOrEmpty(user.PasswordHash))
             return Unauthorized(new { message = "Неверный логин или пароль." });

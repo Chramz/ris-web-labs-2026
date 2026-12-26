@@ -4,7 +4,7 @@
 
 | Метод | Путь | Тело запроса | Результат | Ошибки |
 |---|---|---|---|---|
-| POST | /api/auth/login | name, password | 200, token, id, name, role | 400, 401 |
+| POST | /api/auth/login | login, password | 200, token, id, name, role | 400, 401 |
 | GET | /api/bookings | — | 200, массив или [] | 401 |
 | GET | /api/bookings/{id} | — | 200 | 401, 403, 404 |
 | GET | /api/bookings/rooms | — | 200, [{id,name}] | 401 |
@@ -14,6 +14,10 @@
 | PATCH | /api/bookings/{id}/status | status | 200, объект | 400, 401, 403, 404, 409 |
 
 При ошибке бизнес-правил возвращается {"message":"..."}; при автоматической валидации ASP.NET — ValidationProblemDetails. 500 — безопасный ProblemDetails, без трассировки в клиенте. DELETE отсутствует.
+
+## POST /api/auth/login
+
+Тело: `{"login":"Иванов Иван","password":"<учебный пароль>"}`. Поле login сопоставляется с уникальным users.login. Для совместимости с исходными клиентами также принимается прежнее имя JSON-поля name. Оно тоже сопоставляется именно с login, а не с отображаемым name. При пустом логине — 400, при неверном пароле или неизвестном логине — 401. JWT и формат ответа не изменились.
 
 ## POST /api/bookings
 

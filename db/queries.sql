@@ -4,14 +4,17 @@ WHERE status='New' ORDER BY booking_date,booking_time;
 
 -- JOIN: название зала, создатель и назначенный тренер.
 SELECT b.id,b.number,b.title,b.booking_date,b.booking_time,r.name AS room_name,
-       u.name AS coordinator_name,c.name AS coach_name,b.status
+       u.name AS coordinator_name,c.name AS coach_name,b.status,bs.name AS status_name
 FROM bookings b
 JOIN rooms r ON r.id=b.room_id JOIN users u ON u.id=b.created_by_user_id
 LEFT JOIN users c ON c.id=b.assignee_user_id
+JOIN booking_statuses bs ON bs.code=b.status
 ORDER BY b.booking_date,b.booking_time;
 
 -- GROUP BY: все четыре статуса представлены в seed.
-SELECT status, COUNT(*) AS booking_count FROM bookings GROUP BY status ORDER BY status;
+SELECT bs.code AS status, bs.name AS status_name, COUNT(b.id) AS booking_count
+FROM booking_statuses bs LEFT JOIN bookings b ON b.status=bs.code
+GROUP BY bs.code,bs.name ORDER BY bs.code;
 
 -- Загрузка залов на день (число непересекающихся неотменённых слотов, 14 часов).
 SELECT r.id,r.name,COUNT(b.id) AS sessions,
