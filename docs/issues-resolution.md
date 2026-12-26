@@ -4,7 +4,7 @@
 
 | Issue | Изменение | Файлы |
 |---|---|---|
-| [#1](https://github.com/Chramz/ris-web-labs-2026/issues/1) | Статус темы «утверждено 24.12.2026» указан одинаково, дата подтверждена студентом | project-proposal.md, lab-01-requirements.md |
+| [#1](https://github.com/Chramz/ris-web-labs-2026/issues/1) | Статус темы «утверждено 25.11.2026» указан одинаково, дата подтверждена студентом | project-proposal.md, lab-01-requirements.md |
 | [#5](https://github.com/Chramz/ris-web-labs-2026/issues/5) | Пример конфигурации с плейсхолдерами, реальные секреты вне Git | backend/appsettings.Development.json.example |
 | [#6](https://github.com/Chramz/ris-web-labs-2026/issues/6) | Роли и статусы — отдельные справочники. users.role и bookings.status являются FK на естественные PK code. Русские наименования хранятся отдельно | db/schema.sql, db/seed.sql, AppDbContext, миграция NormalizeReferencesAndLogin |
 | [#7](https://github.com/Chramz/ris-web-labs-2026/issues/7) | Уникальный login и непустые учебные хэши в SQL seed. Backend ищет сотрудника по login; прежний JSON-параметр name совместим | db/schema.sql, db/seed.sql, User, LoginRequest, AuthController, frontend |
